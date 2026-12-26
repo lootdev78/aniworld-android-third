@@ -8,4 +8,8 @@
     <string name="widget_continue_description">Mach da weiter, wo du aufgehört hast</string>
     <string name="widget_stats_description">Deine Woche in Zahlen</string>
     <string name="widget_streak_description">Deine Tage am Stück</string>
+    <string name="shortcut_pin">Verknüpfung erstellen</string>
+    <string name="shortcut_requested">Android wurde gebeten, die Anime-Verknüpfung zum Startbildschirm hinzuzufügen.</string>
+    <string name="shortcut_unsupported">Dieser Launcher unterstützt keine angehefteten Verknüpfungen.</string>
+    <string name="shortcut_invalid_anime">Diese Anime-Verknüpfung hat eine ungültige oder fehlende Anime-ID.</string>
 </resources>

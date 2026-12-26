@@ -50,6 +50,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -75,6 +76,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,6 +115,8 @@ import io.github.emanschi.aniworldandroid.ui.settings.ConfirmDialog
 import io.github.emanschi.aniworldandroid.ui.theme.AniworldColors
 import io.github.emanschi.aniworldandroid.ui.theme.AppFont
 import io.github.emanschi.aniworldandroid.ui.theme.Metrics
+import io.github.emanschi.aniworldandroid.shortcut.AnimeShortcut
+import kotlinx.coroutines.launch
 
 /** Startet eine Folge: Serie, Folge, alle Folgen der Staffel (für „Nächste Folge“) und ob von vorne. */
 typealias PlayEpisode = (series: SeriesSummary, episode: EpisodeRef, seasonEpisodes: List<EpisodeRef>, fromStart: Boolean) -> Unit
@@ -137,6 +141,8 @@ fun SeriesScreen(
 ) {
     val vm = appViewModel(key = "series-${series.slug}") { SeriesViewModel(it.service, it.library, series, it.stats, it.log) { it.episodeWatcher.markSeen(series.slug) } }
     val container = LocalAppContainer.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val shortcutScope = rememberCoroutineScope()
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val caughtUp by container.playback.caughtUp.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_START) { vm.refreshIfStale() }
@@ -182,6 +188,12 @@ fun SeriesScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         PrimaryButton(library.lastWatched(series.slug), caughtUp, state.firstEpisode, Modifier.weight(1f), onResume) { play(it, false) }
                         FavoriteButton(library.isFavorite(series.slug)) { vm.library.toggleFavorite(summary) }
+                        IconButton(
+                            onClick = { shortcutScope.launch { AnimeShortcut.pin(context, summary) } },
+                            modifier = Modifier.size(50.dp).background(AniworldColors.SurfaceHigh, CircleShape),
+                        ) {
+                            Icon(Icons.Filled.Home, contentDescription = "Verknüpfung erstellen", tint = Color.White)
+                        }
                     }
                 }
             }
@@ -363,7 +375,7 @@ private fun Header(summary: SeriesSummary, state: SeriesUiState) {
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SeriesCover(summary, Modifier.width(130.dp), cornerRadius = 16.dp)
+        SeriesCover(summary, Modifier.width(108.dp), cornerRadius = 12.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(summary.title, style = AppFont.display(24), color = Color.White)
             metaLine(state)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = AniworldColors.TextSecondary) }

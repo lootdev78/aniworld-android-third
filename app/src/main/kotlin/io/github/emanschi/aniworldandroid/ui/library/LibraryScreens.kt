@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.outlined.Delete
@@ -47,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,12 +70,16 @@ import io.github.emanschi.aniworldandroid.ui.components.SeriesCover
 import io.github.emanschi.aniworldandroid.ui.theme.AniworldColors
 import io.github.emanschi.aniworldandroid.ui.theme.AppFont
 import io.github.emanschi.aniworldandroid.ui.theme.Metrics
+import io.github.emanschi.aniworldandroid.shortcut.AnimeShortcut
+import kotlinx.coroutines.launch
 
 /** Tab „Favoriten“ (Gegenstück zu `FavoritesView`). */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FavoritesScreen(onOpenSeries: (SeriesSummary) -> Unit, onOpenDownloads: () -> Unit) {
     val library = LocalAppContainer.current.library
+    val context = LocalContext.current
+    val shortcutScope = rememberCoroutineScope()
     val snapshot by library.state.collectAsStateWithLifecycle()
     val settingsRepo = LocalAppContainer.current.settings
     val settings by settingsRepo.state.collectAsStateWithLifecycle()
@@ -137,6 +143,14 @@ fun FavoritesScreen(onOpenSeries: (SeriesSummary) -> Unit, onOpenDownloads: () -
                             Text(s.title, style = AppFont.Caption, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         DropdownMenu(expanded = menuFor == s.slug, onDismissRequest = { menuFor = null }) {
+                            DropdownMenuItem(
+                                text = { Text("Verknüpfung erstellen") },
+                                leadingIcon = { Icon(Icons.Filled.Home, contentDescription = null) },
+                                onClick = {
+                                    menuFor = null
+                                    shortcutScope.launch { AnimeShortcut.pin(context, s) }
+                                },
+                            )
                             DropdownMenuItem(
                                 text = { Text("Aus Favoriten entfernen", color = AniworldColors.AccentPink) },
                                 leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = AniworldColors.AccentPink) },

@@ -19,19 +19,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Farben wie in der iOS-App (`DesignSystem/Theme.swift`). Die App ist immer dunkel. */
+/** Farbwelt der bestehenden Aniworld-Android-App. Die App bleibt immer dunkel. */
 object AniworldColors {
-    val Accent = Color(0xFF9E5CFF)
-    val AccentPink = Color(0xFFF5529E)
-    val Background = Color(0xFF0B0A13)
-    val Surface = Color(0xFF1A1726)
-    val SurfaceHigh = Color(0xFF29243B)
-    val TextPrimary = Color.White
-    val TextSecondary = Color.White.copy(alpha = 0.62f)
-    val TextTertiary = Color.White.copy(alpha = 0.40f)
-    val Success = Color(0xFF59D999)
+    val Accent = Color(0xFFFF4655)
+    val AccentPink = Color(0xFFFFB3B9)
+    val Background = Color(0xFF07080B)
+    val Surface = Color(0xFF111319)
+    val SurfaceHigh = Color(0xFF1B1E25)
+    val TextPrimary = Color(0xFFF4F4F6)
+    val TextSecondary = Color(0xFFC5C7CE)
+    val TextTertiary = Color(0xFF92959E)
+    val Success = Color(0xFF64DFA0)
 
-    val AccentGradient: Brush get() = Brush.linearGradient(listOf(Accent, AccentPink))
+    val AccentGradient: Brush get() = Brush.linearGradient(listOf(Accent, Accent))
 
     /** Fester Farbverlauf pro Titel, solange (oder statt) ein Cover geladen wird. */
     fun placeholderGradient(title: String): Brush {
@@ -49,7 +49,7 @@ object AniworldColors {
 /** Abstände und Radien (Gegenstück zu `Theme.screenPadding`/`cardRadius`). */
 object Metrics {
     val ScreenPadding = 20.dp
-    val CardRadius = 14.dp
+    val CardRadius = 18.dp
 }
 
 /** Schriften: iOS nutzt „rounded“; hier die Systemschrift mit gleichen Gewichten. */

@@ -52,6 +52,16 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent?) {
         val container = (application as AniworldApplication).container
         Notifier.seriesFrom(intent)?.let { container.pendingOpenSeries.value = it }
+        if (intent?.data?.scheme == "aniworldapp" && intent.data?.host == "anime") {
+            val slug = intent.data?.lastPathSegment?.trim().orEmpty()
+            if (slug.matches(Regex("[a-z0-9][a-z0-9._-]{0,159}"))) {
+                container.pendingOpenSeries.value = io.github.emanschi.aniworldandroid.core.SeriesSummary(
+                    slug = slug,
+                    title = slug.replace('-', ' ').replaceFirstChar(Char::uppercase),
+                    url = "${io.github.emanschi.aniworldandroid.core.Aniworld.BASE_URL}/anime/$slug",
+                )
+            }
+        }
         if (intent?.getStringExtra(WidgetUpdater.EXTRA_OPEN) == WidgetUpdater.OPEN_STATS) container.pendingOpenStats.value = true
     }
 

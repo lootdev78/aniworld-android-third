@@ -37,6 +37,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -47,6 +49,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Delete
@@ -58,6 +61,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Button
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -68,7 +72,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -85,6 +91,7 @@ import io.github.emanschi.aniworldandroid.ui.components.LoadPhase
 import io.github.emanschi.aniworldandroid.ui.components.PosterRow
 import io.github.emanschi.aniworldandroid.ui.components.PosterRowSkeleton
 import io.github.emanschi.aniworldandroid.ui.components.SectionHeader
+import io.github.emanschi.aniworldandroid.ui.components.SeriesCover
 import io.github.emanschi.aniworldandroid.ui.theme.AniworldColors
 import io.github.emanschi.aniworldandroid.ui.theme.AppFont
 import io.github.emanschi.aniworldandroid.ui.theme.Metrics
@@ -182,6 +189,12 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
             item(key = "greeting") { Greeting(onOpenCalendar) }
+            val featured = sections.firstOrNull { it.items.isNotEmpty() }?.items?.firstOrNull()
+            featured?.let { series ->
+                item(key = "featured") {
+                    FeaturedHero(series = series, onOpen = { onOpenSeries(series) })
+                }
+            }
             recapCandidate?.let { period ->
                 item(key = "recap") {
                     RecapBanner(
@@ -212,9 +225,58 @@ fun HomeScreen(
                     item(key = "sk2") { PosterRowSkeleton() }
                 }
                 is LoadPhase.Failed -> Unit // steht oben
-                LoadPhase.Loaded -> items(sections, key = { "section-" + it.title }) { section ->
-                    PosterRow(section.title, section.items, onOpenSeries)
+                LoadPhase.Loaded -> sections.forEachIndexed { _, section ->
+                    val items = if (featured != null && section.items.firstOrNull()?.slug == featured.slug) {
+                        section.items.drop(1)
+                    } else section.items
+                    if (items.isNotEmpty()) item(key = "section-" + section.title) {
+                        PosterRow(section.title, items, onOpenSeries)
+                    }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FeaturedHero(series: SeriesSummary, onOpen: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(360.dp)
+            .clickable(onClick = onOpen),
+    ) {
+        SeriesCover(series, Modifier.fillMaxSize(), aspect = 16f / 9f, cornerRadius = 0.dp)
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color.Black.copy(alpha = 0.05f),
+                            Color.Black.copy(alpha = 0.35f),
+                            AniworldColors.Background,
+                        ),
+                    ),
+                ),
+        )
+        Column(
+            Modifier
+                .align(Alignment.BottomStart)
+                .padding(horizontal = Metrics.ScreenPadding)
+                .padding(bottom = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                series.title,
+                style = AppFont.display(28),
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Button(onClick = onOpen) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                Text("  Öffnen")
             }
         }
     }

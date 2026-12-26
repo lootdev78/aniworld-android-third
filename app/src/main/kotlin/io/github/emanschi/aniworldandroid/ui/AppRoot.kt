@@ -9,6 +9,7 @@ import io.github.emanschi.aniworldandroid.ui.sync.SyncConflictDialog
 import io.github.emanschi.aniworldandroid.ui.sync.SyncOnboardingDialog
 import io.github.emanschi.aniworldandroid.ui.tutorial.TutorialScreen
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import android.net.Uri
@@ -26,6 +27,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -36,10 +39,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
@@ -96,7 +102,6 @@ enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     Search("search", "Suche", Icons.Filled.Search),
     History("history", "Weiterschauen", Icons.Filled.PlayCircle),
     Favorites("favorites", "Favoriten", Icons.Filled.Favorite),
-    Settings("settings", "Einstellungen", Icons.Filled.Settings),
 }
 
 /** Routen und Argumente der Navigation. */
@@ -242,7 +247,7 @@ fun AppRoot(container: AppContainer) {
                     page(Routes.STATS) { StatsScreen(onBack = { nav.popBackStack() }) }
                     page(Tab.Favorites.route) { FavoritesScreen(onOpenSeries = openSeries, onOpenDownloads = { nav.navigate(Routes.DOWNLOADS) }) }
                     page(Routes.DOWNLOADS) { DownloadsScreen(onBack = { nav.popBackStack() }, onOpenSeries = openSeries) }
-                    page(Tab.Settings.route) {
+                    page("settings") {
                         SettingsScreen(onOpenPage = { nav.navigate(Routes.settings(it)) }, onOpenReport = { nav.navigate(Routes.REPORT) })
                     }
                     page(Routes.REPORT) { ErrorReportScreen(onBack = { nav.popBackStack() }) }
@@ -282,6 +287,17 @@ fun AppRoot(container: AppContainer) {
                 }
             }
         }
+            val showsBottomNavigation = backStack?.destination?.route in Tab.entries.map { it.route }
+            if (showsBottomNavigation) {
+                SmallFloatingActionButton(
+                    onClick = { nav.navigate("settings") },
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 84.dp),
+                    containerColor = AniworldColors.SurfaceHigh,
+                    contentColor = Color.White,
+                ) {
+                    Icon(Icons.Filled.Settings, contentDescription = "Einstellungen")
+                }
+            }
             tutorial?.takeIf { showsTutorial }?.let { TutorialScreen(it, container.tutorial::finish) }
         }
     }
@@ -329,28 +345,34 @@ private fun NoticeDialog(title: String, message: String, onDismiss: () -> Unit) 
 
 @Composable
 private fun BottomBar(nav: NavHostController, current: Tab, onSelect: (Tab) -> Unit) {
-    NavigationBar(containerColor = AniworldColors.Surface) {
-        for (tab in Tab.entries) {
-            NavigationBarItem(
-                selected = tab == current,
-                onClick = {
-                    onSelect(tab)
-                    nav.navigate(tab.route) {
-                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-                icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(tab.label, maxLines = 1, softWrap = false, fontSize = 10.sp) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = AniworldColors.Accent,
-                    selectedTextColor = AniworldColors.Accent,
-                    unselectedIconColor = AniworldColors.TextSecondary,
-                    unselectedTextColor = AniworldColors.TextSecondary,
-                    indicatorColor = Color.Transparent,
-                ),
-            )
+    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+        NavigationBar(
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)),
+            containerColor = Color(0xF2111216),
+            tonalElevation = 8.dp,
+        ) {
+            for (tab in Tab.entries) {
+                NavigationBarItem(
+                    selected = tab == current,
+                    onClick = {
+                        onSelect(tab)
+                        nav.navigate(tab.route) {
+                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    icon = { Icon(tab.icon, contentDescription = null) },
+                    label = { Text(tab.label, maxLines = 1, softWrap = false, fontSize = 10.sp) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = AniworldColors.Accent,
+                        selectedTextColor = AniworldColors.Accent,
+                        unselectedIconColor = AniworldColors.TextSecondary,
+                        unselectedTextColor = AniworldColors.TextSecondary,
+                        indicatorColor = Color.Transparent,
+                    ),
+                )
+            }
         }
     }
 }

@@ -84,7 +84,7 @@ fun PosterRow(
     onOpen: (SeriesSummary) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    cardWidth: Dp = 130.dp,
+    cardWidth: Dp = 154.dp,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(title, subtitle = subtitle)
